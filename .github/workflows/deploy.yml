@@ -25,7 +25,7 @@ jobs:
         with:
           node-version: 22
       - name: Install dependencies
-        run: npm install por npm install --legacy-peer-deps
+        run: npm install --legacy-peer-deps && npm install --no-save react-is --legacy-peer-deps
       - name: Build
         run: npx vite build --base=./
       - name: Upload artifact
