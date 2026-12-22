@@ -1,0 +1,8 @@
+{
+  "name": "Finanças WCM",
+  "description": "Sistema financeiro minimalista para controle de despesas, entradas, saldos, estatísticas e calendário.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

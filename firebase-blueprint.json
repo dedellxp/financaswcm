@@ -1,0 +1,409 @@
+{
+  "entities": {
+    "Expense": {
+      "title": "Expense",
+      "description": "Despesa financeira com suporte a recorrência e controle de pagamento.",
+      "type": "object",
+      "properties": {
+        "householdId": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^wcm$",
+          "description": "Identificador da base compartilhada."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Nome da despesa."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["Única", "Mensal", "Trimestral", "Semestral", "Anual"],
+          "description": "Tipo de recorrência da despesa."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Valor da despesa em Reais."
+        },
+        "dueDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Data de vencimento no formato YYYY-MM-DD."
+        },
+        "dueDay": {
+          "type": "integer",
+          "description": "Dia do vencimento (1 a 31)."
+        },
+        "dueMonth": {
+          "type": "integer",
+          "description": "Mês do vencimento (1 a 12)."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Categoria da despesa."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Observações opcionais."
+        },
+        "paid": {
+          "type": "boolean",
+          "description": "Indica se a despesa foi paga."
+        },
+        "paidAt": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^(\\d{4}-\\d{2}-\\d{2})?$",
+          "description": "Data do pagamento no formato YYYY-MM-DD ou vazio."
+        },
+        "nextGeneratedId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$",
+          "description": "ID da próxima despesa recorrente gerada ao marcar como paga."
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID do usuário que cadastrou."
+        },
+        "createdByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Nome do usuário que cadastrou."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor na criação."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor na última atualização."
+        }
+      },
+      "required": [
+        "householdId",
+        "name",
+        "type",
+        "amount",
+        "dueDate",
+        "dueDay",
+        "dueMonth",
+        "category",
+        "notes",
+        "paid",
+        "paidAt",
+        "nextGeneratedId",
+        "createdByUid",
+        "createdByName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Income": {
+      "title": "Income",
+      "description": "Entrada financeira mensal ou única com proveniência e autor.",
+      "type": "object",
+      "properties": {
+        "householdId": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^wcm$",
+          "description": "Identificador da base compartilhada."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Nome da entrada."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["Mensal", "Única"],
+          "description": "Tipo da entrada."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Valor da entrada em Reais."
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Data da entrada no formato YYYY-MM-DD."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["Vencimento", "Extra", "Outro"],
+          "description": "Proveniência da entrada."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Observações opcionais."
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID do usuário que cadastrou."
+        },
+        "createdByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Nome do usuário que cadastrou."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor na criação."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor na última atualização."
+        }
+      },
+      "required": [
+        "householdId",
+        "name",
+        "type",
+        "amount",
+        "date",
+        "source",
+        "notes",
+        "createdByUid",
+        "createdByName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Balance": {
+      "title": "Balance",
+      "description": "Saldo cadastrado de contas bancárias ou aplicações.",
+      "type": "object",
+      "properties": {
+        "householdId": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^wcm$",
+          "description": "Identificador da base compartilhada."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Nome do saldo."
+        },
+        "bank": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Instituição financeira ou banco."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Valor em Reais."
+        },
+        "application": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Tipo de aplicação ou conta."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Observações opcionais."
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID do usuário que cadastrou."
+        },
+        "createdByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Nome do usuário que cadastrou."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor na criação."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor na última atualização."
+        }
+      },
+      "required": [
+        "householdId",
+        "name",
+        "bank",
+        "amount",
+        "application",
+        "notes",
+        "createdByUid",
+        "createdByName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Categoria personalizada de despesas cadastrada no sistema.",
+      "type": "object",
+      "properties": {
+        "householdId": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^wcm$",
+          "description": "Identificador da base compartilhada."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Nome da categoria."
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID do usuário que cadastrou."
+        },
+        "createdByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Nome do usuário que cadastrou."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor na criação."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor na última atualização."
+        }
+      },
+      "required": [
+        "householdId",
+        "name",
+        "createdByUid",
+        "createdByName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BudgetItem": {
+      "title": "BudgetItem",
+      "description": "Item planejado para compra com valor aproximado, prioridade e link.",
+      "type": "object",
+      "properties": {
+        "householdId": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^wcm$",
+          "description": "Identificador da base compartilhada."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Nome do item para comprar."
+        },
+        "estimatedAmount": {
+          "type": "number",
+          "description": "Valor aproximado em Reais."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["Altíssima", "Alta", "Média", "Extra", "Baixo"],
+          "description": "Nível de prioridade da compra."
+        },
+        "link": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^(|https?://.+)$",
+          "description": "Link opcional do produto."
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID do usuário que cadastrou."
+        },
+        "createdByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Nome do usuário que cadastrou."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor na criação."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor na última atualização."
+        }
+      },
+      "required": [
+        "householdId",
+        "name",
+        "estimatedAmount",
+        "priority",
+        "link",
+        "createdByUid",
+        "createdByName",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Despesas registradas no sistema financeiro."
+    },
+    "/incomes/{incomeId}": {
+      "schema": { "$ref": "#/entities/Income" },
+      "description": "Entradas financeiras registradas no sistema."
+    },
+    "/balances/{balanceId}": {
+      "schema": { "$ref": "#/entities/Balance" },
+      "description": "Saldos cadastrados de contas e aplicações."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Categorias personalizadas de despesas."
+    },
+    "/budgetItems/{budgetItemId}": {
+      "schema": { "$ref": "#/entities/BudgetItem" },
+      "description": "Itens planejados para compra no menu Orçamento."
+    }
+  }
+}

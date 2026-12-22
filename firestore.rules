@@ -1,0 +1,280 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAuthorizedUser() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'wendel_hai@hotmail.com' ||
+          request.auth.token.email == 'nathalialfgomes@hotmail.com' ||
+          request.auth.token.email == 'wendelcoelho10@gmail.com'
+        );
+    }
+
+    // Validation Blueprints
+    function isValidExpense(data) {
+      return data.keys().hasAll([
+          'householdId', 'name', 'type', 'amount', 'dueDate', 'dueDay', 'dueMonth',
+          'category', 'notes', 'paid', 'paidAt', 'nextGeneratedId',
+          'createdByUid', 'createdByName', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'householdId', 'name', 'type', 'amount', 'dueDate', 'dueDay', 'dueMonth',
+          'category', 'notes', 'paid', 'paidAt', 'nextGeneratedId',
+          'createdByUid', 'createdByName', 'createdAt', 'updatedAt'
+        ])
+        && data.householdId is string && data.householdId.size() <= 10 && data.householdId.matches('^wcm$')
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.type is string && data.type.size() <= 20 && data.type in ['Única', 'Mensal', 'Trimestral', 'Semestral', 'Anual']
+        && data.amount is number && data.amount > 0 && data.amount <= 100000000
+        && data.dueDate is string && data.dueDate.size() == 10 && data.dueDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.dueDay is int && data.dueDay >= 1 && data.dueDay <= 31
+        && data.dueMonth is int && data.dueMonth >= 1 && data.dueMonth <= 12
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+        && data.notes is string && data.notes.size() <= 1000
+        && data.paid is bool
+        && data.paidAt is string && data.paidAt.size() <= 10 && data.paidAt.matches('^(\\d{4}-\\d{2}-\\d{2})?$')
+        && data.nextGeneratedId is string && data.nextGeneratedId.size() <= 128 && data.nextGeneratedId.matches('^[a-zA-Z0-9_\\-]*$')
+        && isValidId(data.createdByUid)
+        && data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 60
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidIncome(data) {
+      return data.keys().hasAll([
+          'householdId', 'name', 'type', 'amount', 'date', 'source', 'notes',
+          'createdByUid', 'createdByName', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'householdId', 'name', 'type', 'amount', 'date', 'source', 'notes',
+          'createdByUid', 'createdByName', 'createdAt', 'updatedAt'
+        ])
+        && data.householdId is string && data.householdId.size() <= 10 && data.householdId.matches('^wcm$')
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.type is string && data.type.size() <= 20 && data.type in ['Mensal', 'Única']
+        && data.amount is number && data.amount > 0 && data.amount <= 100000000
+        && data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.source is string && data.source.size() <= 20 && data.source in ['Vencimento', 'Extra', 'Outro']
+        && data.notes is string && data.notes.size() <= 1000
+        && isValidId(data.createdByUid)
+        && data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 60
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBalance(data) {
+      return data.keys().hasAll([
+          'householdId', 'name', 'bank', 'amount', 'application', 'notes',
+          'createdByUid', 'createdByName', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'householdId', 'name', 'bank', 'amount', 'application', 'notes',
+          'createdByUid', 'createdByName', 'createdAt', 'updatedAt'
+        ])
+        && data.householdId is string && data.householdId.size() <= 10 && data.householdId.matches('^wcm$')
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.bank is string && data.bank.size() >= 1 && data.bank.size() <= 80
+        && data.amount is number && data.amount >= -100000000 && data.amount <= 100000000
+        && data.application is string && data.application.size() >= 1 && data.application.size() <= 80
+        && data.notes is string && data.notes.size() <= 1000
+        && isValidId(data.createdByUid)
+        && data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 60
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll([
+          'householdId', 'name', 'createdByUid', 'createdByName', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'householdId', 'name', 'createdByUid', 'createdByName', 'createdAt', 'updatedAt'
+        ])
+        && data.householdId is string && data.householdId.size() <= 10 && data.householdId.matches('^wcm$')
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+        && isValidId(data.createdByUid)
+        && data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 60
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBudgetItem(data) {
+      return data.keys().hasAll([
+          'householdId', 'name', 'estimatedAmount', 'priority', 'link',
+          'createdByUid', 'createdByName', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'householdId', 'name', 'estimatedAmount', 'priority', 'link',
+          'createdByUid', 'createdByName', 'createdAt', 'updatedAt'
+        ])
+        && data.householdId is string && data.householdId.size() <= 10 && data.householdId.matches('^wcm$')
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.estimatedAmount is number && data.estimatedAmount > 0 && data.estimatedAmount <= 100000000
+        && data.priority is string && data.priority.size() <= 20 && data.priority in ['Altíssima', 'Alta', 'Média', 'Extra', 'Baixo']
+        && data.link is string && data.link.size() <= 500 && data.link.matches('^(|https?://.+)$')
+        && isValidId(data.createdByUid)
+        && data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 60
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Collection: expenses
+    match /expenses/{expenseId} {
+      allow get: if isAuthorizedUser() && isValidId(expenseId) && existing().householdId == 'wcm';
+      allow list: if isAuthorizedUser() && resource.data.householdId == 'wcm';
+      allow create: if isAuthorizedUser()
+        && isValidId(expenseId)
+        && isValidExpense(incoming())
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedUser()
+        && isValidId(expenseId)
+        && isValidExpense(incoming())
+        && existing().householdId == 'wcm'
+        && incoming().householdId == existing().householdId
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Toggle Payment / Link Next Recurring
+          incoming().diff(existing()).affectedKeys().hasOnly(['paid', 'paidAt', 'nextGeneratedId', 'updatedAt']) ||
+          // Action: Edit Expense Details
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'type', 'amount', 'dueDate', 'dueDay', 'dueMonth',
+            'category', 'notes', 'paid', 'paidAt', 'nextGeneratedId', 'createdByName', 'updatedAt'
+          ])
+        );
+      allow delete: if isAuthorizedUser() && isValidId(expenseId) && existing().householdId == 'wcm';
+    }
+
+    // Collection: incomes
+    match /incomes/{incomeId} {
+      allow get: if isAuthorizedUser() && isValidId(incomeId) && existing().householdId == 'wcm';
+      allow list: if isAuthorizedUser() && resource.data.householdId == 'wcm';
+      allow create: if isAuthorizedUser()
+        && isValidId(incomeId)
+        && isValidIncome(incoming())
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedUser()
+        && isValidId(incomeId)
+        && isValidIncome(incoming())
+        && existing().householdId == 'wcm'
+        && incoming().householdId == existing().householdId
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Edit Income Details
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'type', 'amount', 'date', 'source', 'notes', 'createdByName', 'updatedAt'
+          ])
+        );
+      allow delete: if isAuthorizedUser() && isValidId(incomeId) && existing().householdId == 'wcm';
+    }
+
+    // Collection: balances
+    match /balances/{balanceId} {
+      allow get: if isAuthorizedUser() && isValidId(balanceId) && existing().householdId == 'wcm';
+      allow list: if isAuthorizedUser() && resource.data.householdId == 'wcm';
+      allow create: if isAuthorizedUser()
+        && isValidId(balanceId)
+        && isValidBalance(incoming())
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedUser()
+        && isValidId(balanceId)
+        && isValidBalance(incoming())
+        && existing().householdId == 'wcm'
+        && incoming().householdId == existing().householdId
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Edit Balance Details
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'bank', 'amount', 'application', 'notes', 'createdByName', 'updatedAt'
+          ])
+        );
+      allow delete: if isAuthorizedUser() && isValidId(balanceId) && existing().householdId == 'wcm';
+    }
+
+    // Collection: categories
+    match /categories/{categoryId} {
+      allow get: if isAuthorizedUser() && isValidId(categoryId) && existing().householdId == 'wcm';
+      allow list: if isAuthorizedUser() && resource.data.householdId == 'wcm';
+      allow create: if isAuthorizedUser()
+        && isValidId(categoryId)
+        && isValidCategory(incoming())
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedUser()
+        && isValidId(categoryId)
+        && isValidCategory(incoming())
+        && existing().householdId == 'wcm'
+        && incoming().householdId == existing().householdId
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Rename Category
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'updatedAt'])
+        );
+      allow delete: if isAuthorizedUser() && isValidId(categoryId) && existing().householdId == 'wcm';
+    }
+
+    // Collection: budgetItems
+    match /budgetItems/{budgetItemId} {
+      allow get: if isAuthorizedUser() && isValidId(budgetItemId) && existing().householdId == 'wcm';
+      allow list: if isAuthorizedUser() && resource.data.householdId == 'wcm';
+      allow create: if isAuthorizedUser()
+        && isValidId(budgetItemId)
+        && isValidBudgetItem(incoming())
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedUser()
+        && isValidId(budgetItemId)
+        && isValidBudgetItem(incoming())
+        && existing().householdId == 'wcm'
+        && incoming().householdId == existing().householdId
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Edit Budget Item Details
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'estimatedAmount', 'priority', 'link', 'createdByName', 'updatedAt'
+          ])
+        );
+      allow delete: if isAuthorizedUser() && isValidId(budgetItemId) && existing().householdId == 'wcm';
+    }
+  }
+}
